@@ -4,13 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Main Spill the Code theme colors */
-  --background-primary: #FAF9F6;
-  --background-secondary: #E0F2F7;
-  --color-primary: #1976D2;
-  --color-accent: #FFC000;
-  --text-primary: #1E293B;
-  --text-secondary: #4B5563;
+  /* PALETTE 
+     Raw brand colours */
+  --stc-navy: #1D4E89;
+  --stc-cream: #FAF9F6;
+  --stc-blue: #1876D2;
+  --stc-yellow: #F9CE28;
+  --stc-orange: #F2A41D;
+
+  /* LEGACY NAMES 
+     Older components use these directly (e.g. text-[var(--text-primary)]).
+     They now point at the new palette so the whole site updates at once.
+     Replace them with semantic classes (text-foreground, bg-primary, ...)
+     as you touch each component, then delete this block. */
+  --background-primary: var(--stc-cream);
+  --background-secondary: color-mix(in srgb, var(--stc-blue) 10%, var(--stc-cream));
+  --color-primary: var(--stc-blue);
+  --color-accent: var(--stc-yellow);
+  --text-primary: var(--stc-navy);
+  --text-secondary: color-mix(in srgb, var(--stc-navy) 75%, var(--stc-cream));
 
   /* Kept in sync with the sticky header+banner's real height, see StickyHeader.tsx */
   --sticky-offset: 6rem;
@@ -18,26 +30,44 @@
   /* System radius */
   --radius: 0.625rem;
   
-  /* Light theme */
-  --background: var(--background-primary);
-  --foreground: var(--text-primary);
-  --card: #FFFFFF;
-  --card-foreground: var(--text-primary);
-  --popover: #FFFFFF;
-  --popover-foreground: var(--text-primary);
-  --primary: var(--color-primary);
+  /* ===== 2. ROLES (semantic) =====
+     Named by what they're FOR. Components should use these
+     (through the Tailwind classes in @theme inline below).
+     Every colour has a matching -foreground: the text colour
+     that is guaranteed readable on top of it. */
+
+  /* Page */
+  --background: var(--stc-cream);
+  --foreground: var(--stc-navy);
+
+  /* Main actions: buttons, links */
+  --primary: var(--stc-blue);
   --primary-foreground: #FFFFFF;
-  --secondary: var(--background-secondary);
-  --secondary-foreground: var(--text-primary);
-  --muted: #F1F5F9;
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--color-accent);
-  --accent-foreground: #FFFFFF;
+
+  /* Navy pair (badges, small elements). */
+  --secondary: var(--stc-navy);
+  --secondary-foreground: var(--stc-cream);
+
+  /* Highlights, badges, decorative details */
+  --accent: var(--stc-yellow);
+  --accent-foreground: var(--stc-navy);
+
+  /* Second warm highlight, or accent hover state */
+  --highlight: var(--stc-orange);
+  --highlight-foreground: var(--stc-navy);
+
+  /* Raised surfaces */
+  --card: #FFFFFF;
+  --card-foreground: var(--stc-navy);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--stc-navy);
+
+  /* Errors */
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
-  --border: #E2E8F0;
-  --input: #E2E8F0;
-  --ring: var(--color-primary);
+
+  /* Focus outline */
+  --ring: var(--stc-blue);
   
   /* Chart colors */
   --chart-1: var(--color-primary);
@@ -57,11 +87,121 @@
   --sidebar-ring: var(--color-primary);
 }
 
+/* ===== SURFACES =====
+   A surface class makes an element (usually a <section>) a coloured
+   background AND redefines the role variables for everything inside it.
+   Because CSS variables cascade, text-foreground, text-muted-foreground,
+   border colours and bg-primary buttons inside the section all adapt
+   automatically.
+
+   Usage:  <section className="surface-navy py-16"> ... </section>
+
+   They live in @layer components so a Tailwind utility on the same
+   element (e.g. bg-white) can still override them if you need it. */
+@layer components {
+  .surface-cream,
+  .surface-navy,
+  .surface-blue,
+  .surface-yellow,
+  .surface-orange {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  /* Cream: same as the page default. Useful to "reset" back to cream
+     inside another surface. */
+  .surface-cream {
+    --background: var(--stc-cream);
+    --foreground: var(--stc-navy);
+    --primary: var(--stc-blue);
+    --primary-foreground: #FFFFFF;
+    --accent: var(--stc-yellow);
+    --accent-foreground: var(--stc-navy);
+    --ring: var(--stc-blue);
+  }
+
+  /* Navy: blue buttons don't show up on navy (~1.8:1), so the
+     main action colour becomes yellow (~5.5:1). */
+  .surface-navy {
+    --background: var(--stc-navy);
+    --foreground: var(--stc-cream);
+    --primary: var(--stc-yellow);
+    --primary-foreground: var(--stc-navy);
+    --accent: var(--stc-orange);
+    --accent-foreground: var(--stc-navy);
+    --ring: var(--stc-yellow);
+  }
+
+  /* Blue: white text is ~4.6:1. Buttons become cream with navy text. */
+  .surface-blue {
+    --background: var(--stc-blue);
+    --foreground: #FFFFFF;
+    --primary: var(--stc-cream);
+    --primary-foreground: var(--stc-navy);
+    --accent: var(--stc-yellow);
+    --accent-foreground: var(--stc-navy);
+    --ring: var(--stc-cream);
+  }
+
+  /* Yellow: navy text is ~5.5:1. A yellow accent would vanish,
+     so accent becomes blue. */
+  .surface-yellow {
+    --background: var(--stc-yellow);
+    --foreground: var(--stc-navy);
+    --primary: var(--stc-navy);
+    --primary-foreground: var(--stc-cream);
+    --accent: var(--stc-blue);
+    --accent-foreground: #FFFFFF;
+    --highlight: var(--stc-navy);
+    --highlight-foreground: var(--stc-cream);
+    --ring: var(--stc-navy);
+  }
+
+  /* Orange: navy text is only ~4:1. Use for large text and short
+     content (banners, headings), not long paragraphs. */
+  .surface-orange {
+    --background: var(--stc-orange);
+    --foreground: var(--stc-navy);
+    --primary: var(--stc-navy);
+    --primary-foreground: var(--stc-cream);
+    --accent: var(--stc-cream);
+    --accent-foreground: var(--stc-navy);
+    --highlight: var(--stc-navy);
+    --highlight-foreground: var(--stc-cream);
+    --ring: var(--stc-navy);
+  }
+
+  /* Derived colours: calculated from whatever --background and
+     --foreground are on THIS element. Listing every surface here
+     means each one gets its own correctly-mixed shades. */
+  :root,
+  .surface-cream,
+  .surface-navy,
+  .surface-blue,
+  .surface-yellow,
+  .surface-orange {
+    --muted: color-mix(in srgb, var(--foreground) 8%, var(--background));
+    --muted-foreground: color-mix(in srgb, var(--foreground) 75%, var(--background));
+    --border: color-mix(in srgb, var(--foreground) 15%, var(--background));
+    --input: color-mix(in srgb, var(--foreground) 15%, var(--background));
+  }
+
+  .surface-blue,
+  .surface-orange {
+    --muted-foreground: var(--foreground);
+  }
+}
+
+/* ===== 3. TAILWIND CLASSES =====
+   Each --color-X here creates bg-X, text-X, border-X, etc. */
 @theme inline {
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-bricolage-grotesque);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -98,8 +238,8 @@
 }
 
 body {
-  background-color: var(--background-primary);
-  color: var(--text-primary);
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 html {
