@@ -24,8 +24,11 @@
   --text-primary: var(--stc-navy);
   --text-secondary: color-mix(in srgb, var(--stc-navy) 75%, var(--stc-cream));
 
-  /* Kept in sync with the sticky header+banner's real height, see StickyHeader.tsx */
-  --sticky-offset: 6rem;
+  /* Single source of truth for the sticky header's height. The header sizes
+     itself from this and scroll-padding-top reads it, so anchor jumps and
+     keyboard focus always land below the header without measuring it in JS.
+     Grows at the lg breakpoint, see the @media rule after :root. */
+  --header-height: 4rem;
 
   /* System radius */
   --radius: 0.625rem;
@@ -85,6 +88,23 @@
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #E2E8F0;
   --sidebar-ring: var(--color-primary);
+}
+
+/* Popover fallback. Browsers without the Popover API ignore [popover], which
+   would leave every popover permanently visible. Hide them until script marks
+   one as open with data-open (see SiteNav.tsx). */
+@supports not selector(:popover-open) {
+  [popover]:not([data-open]) {
+    display: none;
+  }
+}
+
+/* 64rem is Tailwind's lg breakpoint, where the header switches from the
+   burger menu to inline links. Keep the two in step. */
+@media (width >= 64rem) {
+  :root {
+    --header-height: 5rem;
+  }
 }
 
 /* ===== SURFACES =====
@@ -243,8 +263,13 @@ body {
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: var(--sticky-offset);
+  scroll-padding-top: var(--header-height);
+
+  /* Long smooth scrolls can trigger motion sickness, so only animate anchor
+     jumps for users who haven't asked for reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 
 .dark {

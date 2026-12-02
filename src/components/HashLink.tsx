@@ -16,10 +16,8 @@ export function scrollToHash(hash: string) {
   // of the current URL in sync instead of letting it drift from the address bar.
   window.history.replaceState(null, "", `#${hash}`);
 
-  // The mobile menu closes on this same click and the sticky header republishes
-  // its height from a ResizeObserver, which runs after requestAnimationFrame
-  // callbacks. Waiting two frames lets both land first, so the scroll lines up
-  // with the collapsed header instead of the expanded one.
+  // The mobile menu closes on this same click. Waiting two frames lets that
+  // close finish rendering before the page starts scrolling underneath it.
   requestAnimationFrame(() => {
     requestAnimationFrame(() => target.scrollIntoView());
   });

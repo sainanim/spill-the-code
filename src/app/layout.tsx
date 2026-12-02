@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import StickyHeader from "@/components/StickyHeader";
+import SiteHeader from "@/components/header/SiteHeader";
 import Footer from "@/components/Footer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { geistSans, geistMono, bricolageGrotesque } from "@/lib/fonts";
@@ -21,7 +21,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${bricolageGrotesque.variable} antialiased`}
       >
         <CartProvider>
-          {/* <StickyHeader /> */ }
+          <SiteHeader />
           {children}
           <Footer />
         </CartProvider>
