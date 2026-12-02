@@ -1,0 +1,131 @@
+/* The hero's one-off "spill" animation.
+ *
+ * Every element's resting style (set in HeroArt.tsx) is the finished scene,
+ * and most keyframes leave out their final value so it falls back to that
+ * resting style. Nothing here hides content: if the media query doesn't match
+ * (reduced motion, phones) or the animation never runs, visitors simply see
+ * the landed pile and the tilted, spilling logo.
+ *
+ * Only `rotate`, `translate` and `opacity` animate, so the browser can run it
+ * all on the compositor without layout work.
+ */
+
+.heap {
+  /* Where the pouring tip (the logo's right-hand corner) sits in its tilted
+     resting pose, in this layer's coordinates (cqw = % of the hero's width,
+     cqh = % of its height). Measured from the rendered logo: the tip is
+     66.5% of the logo's width below the top of its box, and the box top is
+     the .logo `top` below. Moving, resizing or re-tilting the logo means
+     updating these values. */
+  --tip-x: 85.5;
+  --tip-top: calc(50cqh - 8.85cqw + 0.31 * min(22cqw, 28rem));
+}
+
+@media (width >= 48rem) {
+  /* Centres the visible triangle between the top of the hero and the top of
+     the pile (about 17.7% of the hero's width up from the bottom). Tilted
+     24deg, the triangle runs from 7% above its image box to 78% down it, so
+     its middle is 35.5% of the logo's width (22vw, capped at 28rem) below
+     the box top. Percent is of the section's height, so it follows the hero
+     however tall the text makes it. */
+  .logo {
+    top: calc(50% - 8.85vw - 0.355 * min(22vw, 28rem));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
+  /* Starts upright (the logo's own orientation) and tips right into its
+     resting, spilling pose. The overshoot easing makes it lurch slightly
+     past 24deg and settle, like something knocked over. */
+  .logo {
+    animation: tip-over 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  .flight {
+    /* Bottom of the heap leaves first; 28ms apart reads as a stream rather
+       than a burst. --order comes from the layout in heroPills.ts. */
+    --delay: calc(0.35s + var(--order) * 28ms);
+    /* backwards: during its delay each pill already sits at the tip,
+       invisible, instead of showing in its landed spot. */
+    animation:
+      spill-x 0.9s cubic-bezier(0.8, 0, 0.3, 1) backwards,
+      appear 0.12s linear backwards;
+    animation-delay: var(--delay);
+  }
+
+  /* Horizontal and vertical motion run on two nested elements with
+     different easings, so each pill follows a curve, not a straight line.
+     The inner falls under gravity; the outer starts sideways slowly and
+     slows again at the end, so pills drop out of the tip first and then
+     slide along the pile, instead of flying across the headline. */
+  .pill {
+    animation:
+      spill-y 0.9s var(--fall-and-bounce) backwards,
+      tumble 0.9s ease-out backwards;
+    animation-delay: var(--delay);
+
+    /* Falls with constant acceleration ((t/0.8)^2) until 80%, then one small
+       bounce (6% of the drop) before settling. linear() is Baseline Widely
+       available (2023). */
+    --fall-and-bounce: linear(
+      0,
+      0.0156 10%,
+      0.0625 20%,
+      0.1406 30%,
+      0.25 40%,
+      0.3906 50%,
+      0.5625 60%,
+      0.7656 70%,
+      1 80%,
+      0.955 85%,
+      0.94 90%,
+      0.955 95%,
+      1
+    );
+  }
+}
+
+/* Only the start is given; the end is the logo's resting rotation (24deg). */
+@keyframes tip-over {
+  from {
+    rotate: 0deg;
+  }
+}
+
+/* Start: the tip's x, nudged left by about half a pill so the pill's middle,
+   not its left edge, comes out of the tip. Lands by 80%, while the bounce
+   plays. */
+@keyframes spill-x {
+  from {
+    translate: calc((var(--tip-x) - var(--x)) * 1cqw - 3cqw) 0;
+  }
+  80%,
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Start: the tip's height. The pill's resting top is
+   100cqh - (y + pill height) cqw, so the offset is the difference. */
+@keyframes spill-y {
+  from {
+    translate: 0 calc(var(--tip-top) - 100cqh + (var(--y) + 2.4) * 1cqw);
+  }
+}
+
+/* Spins in the direction of its final tilt, settling as it lands. */
+@keyframes tumble {
+  from {
+    rotate: calc(var(--tilt) * 9deg);
+  }
+  80%,
+  to {
+    rotate: calc(var(--tilt) * 1deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
