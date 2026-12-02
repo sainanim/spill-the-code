@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 import SiteHeader from "@/components/header/SiteHeader";
 import Footer from "@/components/Footer";
-import { CartProvider } from "@/components/cart/CartProvider";
 import { geistSans, geistMono, bricolageGrotesque } from "@/lib/fonts";
 
 export const metadata: Metadata = {
@@ -20,11 +19,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${bricolageGrotesque.variable} antialiased`}
       >
-        <CartProvider>
-          <SiteHeader />
-          {children}
-          <Footer />
-        </CartProvider>
+        <SiteHeader />
+        {children}
+        <Footer />
       </body>
     </html>
   );

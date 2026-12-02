@@ -8,7 +8,7 @@ const SiteHeader = () => {
   return (
     // Height comes from --header-height in globals.css, the same value
     // scroll-padding-top uses, so anchor jumps always land below the header.
-    // z-40 keeps it above page sections but under the cart drawer (z-[60]).
+    // z-40 keeps it above page sections.
     <header className="surface-cream sticky top-0 z-40 h-(--header-height) border-b-[3px] border-foreground">
       <div className="container mx-auto flex h-full items-center justify-between gap-6 px-4">
         <Link

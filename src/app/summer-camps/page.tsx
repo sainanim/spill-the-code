@@ -2,16 +2,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Code, Calculator, BookOpen, Cpu, Clock, Calendar, CalendarDays, Mail, Globe } from "lucide-react";
-import { useCart } from "@/components/cart/CartProvider";
-import { getOfferingById, type CampOffering } from "@/lib/offerings";
-
-function formatPrice(cents: number): string {
-  return `$${(cents / 100).toLocaleString("en-US")}`;
-}
-
-function campOffering(id: string): CampOffering {
-  return getOfferingById(id) as CampOffering;
-}
+import { CAMP_PRICES_CENTS, type CampPlan } from "@/lib/offerings";
+import { formatCents } from "@/lib/money";
 
 const subjects = [
   {
@@ -51,42 +43,48 @@ const subjects = [
   },
 ];
 
-const pricing = [
+// A plan is priced either as one rate (hourly, daily) or as a half/full-day
+// pair (weekly, monthly), never both.
+type PricingCard = {
+  label: string;
+  description: string;
+  highlight: boolean;
+  promo: string | null;
+} & (
+  | { single: { plan: CampPlan; unit: string } }
+  | { halfDay: CampPlan; fullDay: CampPlan }
+);
+
+const pricing: PricingCard[] = [
   {
     label: "Hourly",
     description: "Pay as you go — perfect for trying us out.",
     highlight: false,
-    halfDay: null as null | { detail: string; offeringId: string },
-    fullDay: null as null | { detail: string; offeringId: string },
-    promo: null as string | null,
-    offeringId: "camp-hourly" as string | null,
+    promo: null,
+    single: { plan: "hourly", unit: "/ hour" },
   },
   {
     label: "Daily",
     description: "A full day of focused learning — 8 hours of hands-on instruction.",
     highlight: false,
-    halfDay: null as null | { detail: string; offeringId: string },
-    fullDay: null as null | { detail: string; offeringId: string },
-    promo: null as string | null,
-    offeringId: "camp-daily" as string | null,
+    promo: null,
+    single: { plan: "daily", unit: "/ day" },
   },
   {
     label: "Weekly",
     description: "5 days — the most popular choice for the summer.",
     highlight: false,
-    halfDay: { detail: "Half Day", offeringId: "camp-weekly-halfday" },
-    fullDay: { detail: "Full Day", offeringId: "camp-weekly-fullday" },
-    promo: null as string | null,
-    offeringId: null as string | null,
+    promo: null,
+    halfDay: "weekly-halfday",
+    fullDay: "weekly-fullday",
   },
   {
     label: "Monthly",
     description: "4 weeks of continuous growth, progress, and fun.",
     highlight: true,
-    halfDay: { detail: "Half Day", offeringId: "camp-monthly-halfday" },
-    fullDay: { detail: "Full Day", offeringId: "camp-monthly-fullday" },
     promo: "Get 10% off if you sign up for the monthly schedule today!",
-    offeringId: null as string | null,
+    halfDay: "monthly-halfday",
+    fullDay: "monthly-fullday",
   },
 ];
 
@@ -98,7 +96,6 @@ const scheduleFeatures = [
 ];
 
 export default function SummerCampsPage() {
-  const { addItem } = useCart();
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -237,9 +234,6 @@ export default function SummerCampsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
             {pricing.map((p, i) => {
-              const mainOffering = p.offeringId ? campOffering(p.offeringId) : null;
-              const halfDayOffering = p.halfDay ? campOffering(p.halfDay.offeringId) : null;
-              const fullDayOffering = p.fullDay ? campOffering(p.fullDay.offeringId) : null;
               return (
               <motion.div
                 key={p.label}
@@ -261,66 +255,42 @@ export default function SummerCampsPage() {
                 <p className={`text-xs font-bold uppercase tracking-widest mb-3 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>
                   {p.label}
                 </p>
-                {p.halfDay ? (
+                {"halfDay" in p ? (
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <div className={`rounded-xl p-3 text-center ${p.highlight ? "bg-white/15" : "bg-slate-50"}`}>
-                      <p className={`text-2xl font-bold ${p.highlight ? "text-white" : "text-slate-800"}`}>{formatPrice(halfDayOffering!.priceCents)}</p>
-                      <p className={`text-xs mt-1 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>{p.halfDay.detail}</p>
+                      <p className={`text-2xl font-bold ${p.highlight ? "text-white" : "text-slate-800"}`}>{formatCents(CAMP_PRICES_CENTS[p.halfDay])}</p>
+                      <p className={`text-xs mt-1 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>Half Day</p>
                     </div>
                     <div className={`rounded-xl p-3 text-center ${p.highlight ? "bg-white/15" : "bg-slate-50"}`}>
-                      <p className={`text-2xl font-bold ${p.highlight ? "text-white" : "text-slate-800"}`}>{formatPrice(fullDayOffering!.priceCents)}</p>
-                      <p className={`text-xs mt-1 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>{p.fullDay?.detail}</p>
+                      <p className={`text-2xl font-bold ${p.highlight ? "text-white" : "text-slate-800"}`}>{formatCents(CAMP_PRICES_CENTS[p.fullDay])}</p>
+                      <p className={`text-xs mt-1 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>Full Day</p>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-end gap-1 mb-3">
                     <span className={`text-4xl font-bold ${p.highlight ? "text-white" : "text-slate-800"}`}>
-                      {mainOffering ? formatPrice(mainOffering.priceCents) : null}
+                      {formatCents(CAMP_PRICES_CENTS[p.single.plan])}
                     </span>
                     <span className={`text-sm mb-1 ${p.highlight ? "text-blue-200" : "text-slate-400"}`}>
-                      {mainOffering?.unit}
+                      {p.single.unit}
                     </span>
                   </div>
                 )}
                 <p className={`text-sm leading-relaxed mb-4 flex-1 ${p.highlight ? "text-blue-100" : "text-slate-500"}`}>
                   {p.description}
                 </p>
-                {p.offeringId && (
-                  <button
-                    onClick={() => addItem(p.offeringId as string)}
-                    className={`w-full text-sm font-semibold py-2.5 rounded-lg transition-colors mb-3 ${
-                      p.highlight
-                        ? "bg-white text-[#1976D2] hover:bg-blue-50"
-                        : "bg-[#1976D2] text-white hover:bg-[#1565C0]"
-                    }`}
-                  >
-                    Add to Cart
-                  </button>
-                )}
-                {p.halfDay && p.fullDay && (
-                  <div className="grid grid-cols-2 gap-2 mb-3">
-                    <button
-                      onClick={() => addItem(p.halfDay!.offeringId)}
-                      className={`text-sm font-semibold py-2.5 rounded-lg transition-colors ${
-                        p.highlight
-                          ? "bg-white text-[#1976D2] hover:bg-blue-50"
-                          : "bg-[#1976D2] text-white hover:bg-[#1565C0]"
-                      }`}
-                    >
-                      Add Half Day
-                    </button>
-                    <button
-                      onClick={() => addItem(p.fullDay!.offeringId)}
-                      className={`text-sm font-semibold py-2.5 rounded-lg transition-colors ${
-                        p.highlight
-                          ? "bg-white text-[#1976D2] hover:bg-blue-50"
-                          : "bg-[#1976D2] text-white hover:bg-[#1565C0]"
-                      }`}
-                    >
-                      Add Full Day
-                    </button>
-                  </div>
-                )}
+                {/* Same text and target on every card: they all lead to the one
+                    enquiry form, so screen readers hear a consistent link. */}
+                <a
+                  href="#register-interest"
+                  className={`block w-full text-center text-sm font-semibold py-2.5 rounded-lg transition-colors mb-3 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    p.highlight
+                      ? "bg-white text-[#1976D2] hover:bg-blue-50 focus-visible:outline-white"
+                      : "bg-[#1976D2] text-white hover:bg-[#1565C0] focus-visible:outline-[#1976D2]"
+                  }`}
+                >
+                  Register your interest
+                </a>
                 {p.promo && (
                   <div className={`text-xs font-bold rounded-lg px-3 py-2 text-center ${
                     p.highlight ? "bg-[#FFC000] text-slate-900" : "bg-[#FFC000]/20 text-amber-700"
@@ -380,6 +350,7 @@ export default function SummerCampsPage() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
+              id="register-interest"
               className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm"
             >
               <h3 className="text-xl font-bold text-[#1976D2] mb-1">Register Your Interest</h3>

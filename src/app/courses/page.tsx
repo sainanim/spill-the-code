@@ -1,13 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react"
+import { useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { BotIcon as Robot, Brain, Code, Calculator } from "lucide-react"
 import { motion } from "framer-motion"
 import { useInView } from "framer-motion"
-import { useCart } from "@/components/cart/CartProvider"
-import { getOfferingById, type CourseOffering } from "@/lib/offerings"
+import { COURSE_SESSION_PRICES_CENTS } from "@/lib/offerings"
 import { formatCents } from "@/lib/money"
 import HashLink from "@/components/HashLink"
 
@@ -129,7 +128,6 @@ export default function CoursesPage() {
                   "Build a simple chatbot using logic blocks or Python",
                 ]}
                 level="beginner"
-                offeringId="course-ai-beginner"
               />
             </AnimatedCard>
 
@@ -145,7 +143,6 @@ export default function CoursesPage() {
                   "Train a simple ML model using scikit-learn",
                 ]}
                 level="intermediate"
-                offeringId="course-ai-intermediate"
               />
             </AnimatedCard>
 
@@ -161,7 +158,6 @@ export default function CoursesPage() {
                   "Capstone Project: Build and present your own AI application",
                 ]}
                 level="advanced"
-                offeringId="course-ai-advanced"
               />
             </AnimatedCard>
           </div>
@@ -186,7 +182,6 @@ export default function CoursesPage() {
                   "Build a mini game or animation",
                 ]}
                 level="beginner"
-                offeringId="course-coding-beginner"
               />
             </AnimatedCard>
 
@@ -202,7 +197,6 @@ export default function CoursesPage() {
                   "Intro to File Handling (working with data)",
                 ]}
                 level="intermediate"
-                offeringId="course-coding-intermediate"
               />
             </AnimatedCard>
 
@@ -217,7 +211,6 @@ export default function CoursesPage() {
                   "Capstone Project: Build a complete game or mini web app",
                 ]}
                 level="advanced"
-                offeringId="course-coding-advanced"
               />
             </AnimatedCard>
           </div>
@@ -243,7 +236,6 @@ export default function CoursesPage() {
                   "Hand-eye coordination, problem-solving and persistence through project-based construction",
                 ]}
                 level="beginner"
-                offeringId="course-robotics-beginner"
               />
             </AnimatedCard>
 
@@ -259,7 +251,6 @@ export default function CoursesPage() {
                   "Systems thinking: sensing → decision → actuation, plus debugging and iterative design",
                 ]}
                 level="intermediate"
-                offeringId="course-robotics-intermediate"
               />
             </AnimatedCard>
 
@@ -275,7 +266,6 @@ export default function CoursesPage() {
                   "AR/VR and 3D design, plus competition work through Blix-A-Thon and WRO",
                 ]}
                 level="advanced"
-                offeringId="course-robotics-advanced"
               />
             </AnimatedCard>
           </div>
@@ -300,7 +290,6 @@ export default function CoursesPage() {
                   "Introduction to coordinates and basic geometry",
                 ]}
                 level="beginner"
-                offeringId="course-math-beginner"
               />
             </AnimatedCard>
 
@@ -315,7 +304,6 @@ export default function CoursesPage() {
                   "Geometry in motion: linking math to robotics",
                 ]}
                 level="intermediate"
-                offeringId="course-math-intermediate"
               />
             </AnimatedCard>
 
@@ -331,7 +319,6 @@ export default function CoursesPage() {
                   "Capstone Project: Use math to solve a real-world tech challenge",
                 ]}
                 level="advanced"
-                offeringId="course-math-advanced"
               />
             </AnimatedCard>
           </div>
@@ -354,19 +341,16 @@ interface CourseLevelProps {
   description: string
   topics: string[]
   level: "beginner" | "intermediate" | "advanced"
-  offeringId: string
 }
 
-const SESSION_OPTIONS: { value: CourseOffering["session"]; label: string }[] = [
-  { value: "group", label: "Group" },
-  { value: "private", label: "Private" },
-]
+// Both session prices are shown side by side: with nothing to buy, a toggle
+// would only hide half the information behind a click.
+const SESSION_LABELS = [
+  { session: "group", label: "Group" },
+  { session: "private", label: "Private" },
+] as const
 
-function CourseLevel({ title, description, topics, level, offeringId }: CourseLevelProps) {
-  const { addItem } = useCart();
-  const [session, setSession] = useState<CourseOffering["session"]>("group");
-  const offering = getOfferingById(`${offeringId}-${session}`);
-
+function CourseLevel({ title, description, topics, level }: CourseLevelProps) {
   const getBadgeColor = () => {
     switch (level) {
       case "beginner":
@@ -390,36 +374,17 @@ function CourseLevel({ title, description, topics, level, offeringId }: CourseLe
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col">
-        {offering && (
-          <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
-            <span className="text-xl font-bold text-[var(--text-primary)]">
-              {formatCents(offering.priceCents)}
-              <span className="text-sm font-normal text-slate-500"> / session</span>
-            </span>
-            <div
-              role="radiogroup"
-              aria-label="Session type"
-              className="inline-flex rounded-md border border-[#197602] overflow-hidden"
-            >
-              {SESSION_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={session === option.value}
-                  onClick={() => setSession(option.value)}
-                  className={`px-3 py-1 text-sm font-medium transition-colors ${
-                    session === option.value
-                      ? "bg-[#197602] text-white"
-                      : "bg-white text-[#197602] hover:bg-green-50"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+        <dl className="grid grid-cols-2 gap-2 mb-4">
+          {SESSION_LABELS.map(({ session, label }) => (
+            <div key={session} className="rounded-md border border-[#197602] bg-white px-3 py-2 text-center">
+              <dt className="text-sm font-medium text-[#197602]">{label}</dt>
+              <dd className="text-xl font-bold text-[var(--text-primary)]">
+                {formatCents(COURSE_SESSION_PRICES_CENTS[session])}
+                <span className="text-sm font-normal text-slate-500"> / session</span>
+              </dd>
             </div>
-          </div>
-        )}
+          ))}
+        </dl>
         <ul className="space-y-2 mb-6 flex-1">
           {topics.map((topic, index) => (
             <li key={index} className="flex items-start">
@@ -430,14 +395,12 @@ function CourseLevel({ title, description, topics, level, offeringId }: CourseLe
             </li>
           ))}
         </ul>
-        <motion.button
-          className="w-full py-2 px-4 bg-[#197602] text-white rounded-md hover:bg-opacity-90 transition-colors mt-auto"
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => offering && addItem(offering.id)}
+        <HashLink
+          href="/#contact-us"
+          className="block w-full py-2 px-4 bg-[#197602] text-white text-center rounded-md hover:bg-opacity-90 transition-colors mt-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#197602]"
         >
-          Add to Cart
-        </motion.button>
+          Enquire about this course
+        </HashLink>
       </CardContent>
     </Card>
   )
