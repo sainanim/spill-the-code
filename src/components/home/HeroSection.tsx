@@ -16,9 +16,10 @@ const HeroSection = () => {
     // md:pb reserves the strip where the heap lies (its left side is at most
     // ~8% of the hero's width tall), so pills never sit under the text or
     // buttons; vw tracks the heap's cqw because the hero is full width.
-    // md:min-h keeps the right-hand mound (~18vw tall) clear of the logo
-    // (~19vw tall once tilted) on wide screens, where both outgrow the text.
-    <section className="surface-blue relative isolate py-16 sm:py-24 md:min-h-[calc(42vw+4rem)] md:pb-[calc(8vw+2.5rem)] lg:pt-32">
+    // md:min-h fits the right-hand mound (~17.7vw tall) plus the upright logo
+    // (94% of its width) with 4rem clear above and below it, so the logo never
+    // crowds the header or the pile on wide screens, where both outgrow the text.
+    <section className="surface-blue relative isolate py-16 sm:py-24 md:min-h-[calc(17.7vw+0.94*min(22vw,28rem)+8rem)] md:pb-[calc(8vw+2.5rem)] lg:pt-32">
       <HeroPillHeap />
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-6xl">
@@ -38,7 +39,7 @@ const HeroSection = () => {
             </h1>
 
             <p className="mx-auto mt-6 max-w-xl text-lg font-semibold leading-relaxed sm:text-xl md:mx-0 lg:mt-8">
-              Hands-on coding, AI, robotics and math classes for ages 8 to 22, at Erin Mills Town
+              Coding & Robotics, Tutoring, and STEM Programs for ages 6 and above, at Erin Mills Town
               Centre in Mississauga.
             </p>
 

@@ -20,12 +20,14 @@ type PillVars = CSSProperties & Record<`--${string}`, number>;
 
 /**
  * The logo the pills pour out of. Decorative: the header already names the
- * brand. Its resting pose is tilted 24deg clockwise, mid-spill (the animation
- * tips it over from upright). Shown small above the text on phones; from md
+ * brand. Its resting pose is upright; the animation tips it 24deg to pour the
+ * pills out, then rocks it back. rotate-0 is the identity on purpose: the
+ * element keeps the same stacking context whether or not the animation runs.
+ * Shown small above the text on phones; from md
  * up it sits on the right, positioned against the hero section so it shares
  * the heap's coordinates. Its vertical position lives in HeroArt.module.css
  * next to the tip position, which depends on it and on the right-[12%] /
- * w-[22%] / rotate-[24deg] values here. Rendered in the
+ * w-[22%] values here. Rendered in the
  * content column, not the heap layer, so one <Image> serves both layouts.
  */
 export function HeroLogo() {
@@ -38,7 +40,7 @@ export function HeroLogo() {
       loading="eager"
       fetchPriority="high"
       sizes="(min-width: 768px) min(22vw, 28rem), (min-width: 640px) 192px, 144px"
-      className={`${styles.logo} mx-auto mb-8 h-auto w-36 rotate-[24deg] sm:w-48 md:absolute md:right-[12%] md:m-0 md:w-[22%] md:max-w-md`}
+      className={`${styles.logo} mx-auto mb-8 h-auto w-36 rotate-0 sm:w-48 md:absolute md:right-[12%] md:m-0 md:w-[22%] md:max-w-md`}
     />
   );
 }
