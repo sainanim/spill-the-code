@@ -1,0 +1,70 @@
+/* Services tab rail and panels. Layout and type are Tailwind utilities in
+ * ServicesSection.tsx; this file holds what utilities can't say cleanly:
+ * the anchored selection bar, its fallback, and the panel entrance. */
+
+/* Every tab reserves the bar's width as a transparent border, so the
+ * fallback below can colour it in without changing the tab's size. */
+.tab {
+  border-block-end: 4px solid transparent;
+}
+
+.tab[aria-selected="true"] {
+  anchor-name: --service-tab;
+}
+
+/* The selection bar: one pseudo-element on the rail, tethered to whichever
+ * tab is selected, so changing tabs slides it instead of redrawing it. It
+ * sits over the selected tab's reserved border, right on the rail's faint
+ * baseline, so it reads as a marker sliding along a track. */
+.rail {
+  position: relative;
+  border-block-end: 2px solid color-mix(in srgb, var(--foreground) 18%, transparent);
+
+  &::before {
+    content: "";
+    position: absolute;
+    position-anchor: --service-tab;
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    inset-block-end: anchor(self-end);
+    block-size: 4px;
+    border-radius: 4px;
+    background: var(--primary);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inset 0.25s ease-out;
+    }
+
+    /* Forced colours drops backgrounds; a system colour keeps the bar. */
+    @media (forced-colors: active) {
+      background: Highlight;
+    }
+  }
+}
+
+/* Anchor positioning is Baseline Newly available. Without it, draw the bar
+ * as the selected tab's own (already reserved) border instead. */
+@supports not (anchor-name: --service-tab) {
+  .rail::before {
+    content: none;
+  }
+
+  .tab[aria-selected="true"] {
+    border-color: var(--primary);
+  }
+}
+
+/* Plays when a panel becomes the selected one: the class is only on the
+ * selected panel's inner wrapper, so adding it starts the animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: panel-in 0.3s ease-out;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}

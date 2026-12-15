@@ -1,4 +1,5 @@
 import HeroSection from '../components/home/HeroSection';
+import ServicesSection from '../components/home/ServicesSection';
 import DescriptionSection from '../components/home/DescriptionSection';
 import WhatMakesUsUniqueSection from '../components/home/WhatMakesUsUniqueSection';
 import TestimonialsSection from '../components/home/TestimonialsSection';
@@ -15,7 +16,7 @@ export default function Home() {
 
       <main className="">
         <HeroSection />
-        <NewLocationSection id="new-location" />
+        <ServicesSection id="services" />
         <AboutUsSection id="about-us" />
         <DescriptionSection />
         <WhatMakesUsUniqueSection />
