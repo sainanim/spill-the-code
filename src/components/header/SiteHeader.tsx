@@ -10,10 +10,10 @@ const SiteHeader = () => {
     // scroll-padding-top uses, so anchor jumps always land below the header.
     // z-40 keeps it above page sections.
     <header className="surface-cream sticky top-0 z-40 h-(--header-height) border-b-[3px] border-foreground">
-      <div className="container mx-auto flex h-full items-center justify-between gap-6 px-4">
+      <div className="container mx-auto flex h-full items-center justify-between gap-6 px-4 lg:px-6">
         <Link
           href="/"
-          className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           {/* Empty alt: the visible name beside it already labels the link,
               so screen readers don't announce "Spill the Code" twice. */}

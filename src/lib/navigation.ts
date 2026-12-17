@@ -1,17 +1,18 @@
 export type NavLink = {
   label: string;
   href: string;
-  /** "button" renders the link as the header's bordered call to action. */
-  variant?: "button";
 };
 
-// Events and Courses still point at their own pages so the live site keeps
-// working. When those sections move onto the home page, switch them to
-// "/#events" and "/#courses" here; nothing else needs to change.
+// Every link points at a section of the home page. The "/" prefix makes them
+// work from other pages too: HashLink scrolls in place when already on "/".
+//
+// TODO(shop, auth): the design also has a Shop button and an account icon
+// (to /login) in the header, and "Shop Blix kits" in the phone menu. They are
+// left out until those pages exist; booking actions go to the contact form
+// in the meantime.
 export const NAV_LINKS: readonly NavLink[] = [
   { label: "Services", href: "/#services" },
-  { label: "Events", href: "/events" },
-  { label: "Courses", href: "/courses" },
-  { label: "About us", href: "/#about-us" },
-  { label: "Contact us", href: "/#contact-us", variant: "button" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "About us", href: "/#about" },
+  { label: "Contact us", href: "/#contact" },
 ];

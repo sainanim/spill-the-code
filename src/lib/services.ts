@@ -1,6 +1,8 @@
 // Content for the home page Services section: the three services, each with
 // a short summary, a row of key figures, and its own progression graphic.
 
+import { GROUP_CLASS, PRIVATE_CLASS, hourlyRate } from "./pricing";
+
 export interface Step {
   label: string;
   title: string;
@@ -21,8 +23,8 @@ export interface Track {
   tabs: TrackTab[];
 }
 
-// Course titles and bullets are shortened from src/app/courses/page.tsx;
-// keep the two in sync when course content changes.
+// Course titles and bullets follow the home page design, a shortened version
+// of src/app/courses/page.tsx. The courses page still has the longer copy.
 export const COURSES_TRACK: Track = {
   id: "courses",
   eyebrow: "Courses",
@@ -46,13 +48,12 @@ export const COURSES_TRACK: Track = {
         },
         {
           label: "Intermediate",
-          title: "Learning Python Syntax and DSA",
+          title: "Python Syntax and DSA",
           points: [
             "Moving Scratch skills into Python",
             "Data types and conditionals",
             "Loops, functions, classes and OOP",
             "Data structures and algorithms",
-            "File handling",
           ],
         },
         {
@@ -211,13 +212,26 @@ export type Progression =
   | { kind: "tiles"; subjects: TutoringSubject[] }
   | { kind: "tickets"; programs: Program[] };
 
+/** A link styled as a button. */
+export interface Action {
+  label: string;
+  href: string;
+}
+
 export interface Service {
   id: string;
   name: string;
+  /** Short facts shown in a pill next to the name: format, size, price. */
+  badge: string;
   summary: string;
   stats: Stat[];
   progression: Progression;
+  cta: Action;
 }
+
+// TODO(booking): point every service's button at /login once parent accounts
+// exist. Until then, every booking goes through the contact form.
+const BOOKING_HREF = "/#contact";
 
 // TODO(content): draft subjects, coverage lines and grade range.
 const TUTORING_SUBJECTS: TutoringSubject[] = [
@@ -251,6 +265,7 @@ export const SERVICES: Service[] = [
   {
     id: "courses",
     name: "Courses",
+    badge: `Group classes · up to 4 kids · ${hourlyRate(GROUP_CLASS)}`,
     summary: COURSES_TRACK.intro,
     stats: [
       { value: "6+", label: "ages" },
@@ -258,10 +273,12 @@ export const SERVICES: Service[] = [
       { value: String(COURSES_TRACK.tabs.length), label: "subjects" },
     ],
     progression: { kind: "ladder", track: COURSES_TRACK },
+    cta: { label: "Book a class", href: BOOKING_HREF },
   },
   {
     id: "tutoring",
     name: "Tutoring",
+    badge: `Private · one-on-one · ${hourlyRate(PRIVATE_CLASS)}`,
     summary:
       "One-on-one help that follows the school curriculum. Every session is shaped around what the student is working on right now.",
     stats: [
@@ -270,10 +287,12 @@ export const SERVICES: Service[] = [
       { value: String(TUTORING_SUBJECTS.length), label: "subjects" },
     ],
     progression: { kind: "tiles", subjects: TUTORING_SUBJECTS },
+    cta: { label: "Book a tutoring session", href: BOOKING_HREF },
   },
   {
     id: "programs",
     name: "Programs",
+    badge: "Every program ends at a live event",
     summary:
       "Our programs give students a stage. They build confidence step by step, then put what they've learned to the test in front of a real audience.",
     stats: [
@@ -282,5 +301,6 @@ export const SERVICES: Service[] = [
       { value: "Live", label: "events to finish" },
     ],
     progression: { kind: "tickets", programs: PROGRAMS },
+    cta: { label: "Book a program", href: BOOKING_HREF },
   },
 ];
