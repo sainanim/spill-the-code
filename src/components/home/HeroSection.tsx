@@ -57,7 +57,7 @@ const HeroSection = () => {
                 See the courses
               </Link>
               <HashLink
-                href="/#contact-us"
+                href="/#contact"
                 className={`${buttonBase} border-foreground text-foreground hover:bg-foreground hover:text-background`}
               >
                 Ask about a class

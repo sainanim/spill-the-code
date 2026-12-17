@@ -1,9 +1,8 @@
 "use client";
 import { useRef } from "react";
-import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import HashLink from "@/components/HashLink";
-import { NAV_LINKS, type NavLink } from "@/lib/navigation";
+import { NAV_LINKS } from "@/lib/navigation";
 
 const MENU_ID = "site-menu";
 
@@ -13,12 +12,7 @@ const focusRing =
 // Hover is an underline rather than a colour change: brand blue on cream is
 // ~4.4:1, just under the 4.5:1 AA minimum for body-size text.
 const textLink =
-  "font-semibold decoration-2 underline-offset-8 hover:underline focus-visible:underline aria-[current=page]:underline";
-
-// Same shape as the Hero's outline button, so the call to action reads as part
-// of the same system.
-const buttonLink =
-  "inline-flex min-h-11 items-center rounded-xl border-[3px] border-foreground px-5 font-bold transition-colors hover:bg-foreground hover:text-background";
+  `font-semibold decoration-2 underline-offset-8 hover:underline focus-visible:underline ${focusRing}`;
 
 // Extra sizing in the mobile menu: full-width rows at least 48px tall, so
 // every link is an easy touch target.
@@ -42,21 +36,12 @@ const menuMotion =
   "starting:open:opacity-0 starting:open:-translate-y-2 " +
   "motion-safe:transition-[opacity,translate,display,overlay] motion-safe:transition-discrete motion-safe:duration-200";
 
-// Hash links point at sections of the home page, not at a page of their own,
-// so they never count as the current page.
-const isCurrentPage = (href: string, pathname: string) =>
-  !href.includes("#") && href === pathname;
-
-const linkClassName = (link: NavLink, extra = "") =>
-  `${link.variant === "button" ? buttonLink : textLink} ${focusRing} ${extra}`;
-
 // Popover is Baseline Newly available. Browsers without it ignore [popover]
 // and popovertarget, so the button toggles a data-open attribute instead (the
 // matching CSS that hides the closed menu is in globals.css).
 const supportsPopover = () => Object.hasOwn(HTMLElement.prototype, "popover");
 
 const SiteNav = () => {
-  const pathname = usePathname();
   const menuRef = useRef<HTMLUListElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -79,14 +64,12 @@ const SiteNav = () => {
 
   return (
     <nav aria-label="Primary" className="group">
-      <ul className="hidden items-center gap-8 lg:flex">
+      {/* Every link is a section of the home page, never a page of its own, so
+          none is marked aria-current. min-h-11 keeps each a 44px target. */}
+      <ul className="hidden items-center gap-7 lg:flex">
         {NAV_LINKS.map((link) => (
           <li key={link.href}>
-            <HashLink
-              href={link.href}
-              aria-current={isCurrentPage(link.href, pathname) ? "page" : undefined}
-              className={linkClassName(link)}
-            >
+            <HashLink href={link.href} className={`inline-flex min-h-11 items-center ${textLink}`}>
               {link.label}
             </HashLink>
           </li>
@@ -121,19 +104,11 @@ const SiteNav = () => {
         ref={menuRef}
         id={MENU_ID}
         popover="auto"
-        className={`flex-col gap-2 open:flex data-open:flex ${menuLayout} ${menuMotion}`}
+        className={`flex-col open:flex data-open:flex ${menuLayout} ${menuMotion}`}
       >
         {NAV_LINKS.map((link) => (
           <li key={link.href}>
-            <HashLink
-              href={link.href}
-              aria-current={isCurrentPage(link.href, pathname) ? "page" : undefined}
-              onClick={closeMenu}
-              className={linkClassName(
-                link,
-                link.variant === "button" ? `${mobileSize} mt-2 justify-center` : mobileSize,
-              )}
-            >
+            <HashLink href={link.href} onClick={closeMenu} className={`${mobileSize} ${textLink}`}>
               {link.label}
             </HashLink>
           </li>

@@ -17,14 +17,14 @@ export default function Home() {
       <main className="">
         <HeroSection />
         <ServicesSection id="services" />
-        <AboutUsSection id="about-us" />
+        <AboutUsSection id="about" />
         <DescriptionSection />
         <WhatMakesUsUniqueSection />
         {/* <ImageSlider/> */}
         {/* <TestimonialsSection /> */}
         <OurMotto />
         {/* <ExperienceSection/> */}
-        <ContactUsSection id="contact-us" />
+        <ContactUsSection id="contact" />
       </main>
 
     </>

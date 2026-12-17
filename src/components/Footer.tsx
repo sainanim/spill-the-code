@@ -47,13 +47,13 @@ const Footer = () => {
               Courses
             </Link>
             <HashLink
-              href="/#about-us"
+              href="/#about"
               className="hover:text-[var(--color-accent)] transition-colors duration-300"
             >
               About Us
             </HashLink>
             <HashLink
-              href="/#contact-us"
+              href="/#contact"
               className="hover:text-[var(--color-accent)] transition-colors duration-300"
             >
               Contact Us

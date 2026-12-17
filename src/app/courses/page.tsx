@@ -327,7 +327,7 @@ export default function CoursesPage() {
 
       <p className="text-center text-sm text-[var(--text-secondary)] pb-10">
         Questions about a course?{" "}
-        <HashLink href="/#contact-us" className="text-[var(--color-primary)] font-medium hover:underline">
+        <HashLink href="/#contact" className="text-[var(--color-primary)] font-medium hover:underline">
           Contact us
         </HashLink>
       </p>
@@ -396,7 +396,7 @@ function CourseLevel({ title, description, topics, level }: CourseLevelProps) {
           ))}
         </ul>
         <HashLink
-          href="/#contact-us"
+          href="/#contact"
           className="block w-full py-2 px-4 bg-[#197602] text-white text-center rounded-md hover:bg-opacity-90 transition-colors mt-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#197602]"
         >
           Enquire about this course
