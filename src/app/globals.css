@@ -11,6 +11,11 @@
   --stc-blue: #1876D2;
   --stc-yellow: #F9CE28;
   --stc-orange: #F2A41D;
+  /* Form errors. 6.2:1 on cream and white; --destructive (#EF4444) is only
+     3.6:1 there, under the AA minimum for the small error text. */
+  --stc-error: #B42318;
+  /* Background of a field showing an error: a faint wash of the error red. */
+  --stc-error-tint: color-mix(in srgb, var(--stc-error) 6%, white);
 
   /* LEGACY NAMES 
      Older components use these directly (e.g. text-[var(--text-primary)]).
@@ -221,6 +226,7 @@
 /* ===== 3. TAILWIND CLASSES =====
    Each --color-X here creates bg-X, text-X, border-X, etc. */
 @theme inline {
+  --color-error: var(--stc-error);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-background: var(--background);
