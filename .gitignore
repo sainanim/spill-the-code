@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+CLAUDE.md
 
 # debug
 npm-debug.log*
@@ -46,3 +47,5 @@ next-env.d.ts
 # claude
 CLAUDE.local.md
 
+# Google service account keys
+credentials.json
