@@ -37,7 +37,6 @@ const StepTrack = ({ label, tabs }: StepTrackProps) => {
 
   const active = tabs[activeIndex];
   const tabId = (i: number) => `${baseId}-tab-${i}`;
-  const panelId = `${baseId}-panel`;
 
   const select = (i: number) => {
     setActiveIndex(i);
@@ -62,7 +61,12 @@ const StepTrack = ({ label, tabs }: StepTrackProps) => {
     // A size container: the ladder goes three-across based on the space it is
     // given (a panel beside a rail), not on the viewport's width.
     <div className="@container">
-      <div role="tablist" aria-label={label} className="flex flex-wrap gap-3">
+      {/* One row, never wrapped: wrapped rows make the tab order hard to
+          follow. If the pills ever outgrow the width (larger text, a fifth
+          subject) the row scrolls sideways instead. The padding and negative
+          margin leave room for the focus outline, which the scroll container
+          would otherwise clip. */}
+      <div role="tablist" aria-label={label} className="-m-2 flex gap-2.5 overflow-x-auto p-2 sm:gap-3">
         {tabs.map((tab, i) => {
           const selected = i === activeIndex;
           return (
@@ -75,12 +79,11 @@ const StepTrack = ({ label, tabs }: StepTrackProps) => {
               type="button"
               role="tab"
               aria-selected={selected}
-              aria-controls={panelId}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(i)}
               onKeyDown={onKeyDown}
               className={
-                "rounded-xl px-6 py-3 text-base font-bold transition-colors " +
+                "min-h-11 flex-none rounded-[14px] px-4 text-[0.9375rem] font-bold transition-colors sm:px-6 sm:text-base " +
                 "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring " +
                 (selected
                   ? "bg-foreground text-background"
@@ -95,7 +98,6 @@ const StepTrack = ({ label, tabs }: StepTrackProps) => {
 
       <motion.div
         key={active.id}
-        id={panelId}
         role="tabpanel"
         aria-labelledby={tabId(activeIndex)}
         initial={hasSwitched && !reduceMotion ? { opacity: 0, y: 12 } : false}

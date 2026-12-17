@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import HashLink from "@/components/HashLink";
 import StepTrack from "../StepTrack";
 import SubjectTiles from "./SubjectTiles";
 import ProgramTickets from "./ProgramTickets";
@@ -111,7 +112,6 @@ const ServicesSection = ({ id }: ServicesSectionProps) => {
           <div ref={panelsRef} className="mt-10 md:mt-14">
             {SERVICES.map((service, i) => {
               const selected = i === selectedIndex;
-              const hasFocusable = service.progression.kind === "ladder";
               return (
                 <div
                   key={service.id}
@@ -120,11 +120,9 @@ const ServicesSection = ({ id }: ServicesSectionProps) => {
                   }}
                   role="tabpanel"
                   aria-labelledby={tabId(i)}
+                  // No tabIndex: every panel ends in its booking links, so
+                  // keyboard users always have somewhere to land inside it.
                   hidden={!selected}
-                  // A panel with nothing focusable inside needs to be a tab
-                  // stop itself, or keyboard users skip straight past it.
-                  tabIndex={selected && !hasFocusable ? 0 : undefined}
-                  className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
                 >
                   <div className={selected ? styles.enter : undefined}>
                     <ServiceDetails service={service} />
@@ -139,11 +137,25 @@ const ServicesSection = ({ id }: ServicesSectionProps) => {
   );
 };
 
+// Same yellow "pressable" button as the hero's main call to action.
+const primaryButton =
+  "inline-flex min-h-14 items-center justify-center rounded-[14px] border-2 border-transparent bg-accent px-8 text-lg font-bold text-accent-foreground " +
+  "shadow-[5px_5px_0_var(--secondary)] transition hover:shadow-[3px_3px_0_var(--secondary)] " +
+  "motion-safe:hover:translate-x-0.5 motion-safe:hover:translate-y-0.5 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
 function ServiceDetails({ service }: { service: Service }) {
-  const { name, summary, stats } = service;
+  const { name, badge, summary, stats, cta } = service;
   return (
     <>
-      <h3 className="font-heading text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">{name}</h3>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <h3 className="font-heading text-[2rem] leading-tight font-extrabold tracking-tight sm:text-[2.5rem]">
+          {name}
+        </h3>
+        <p className="inline-flex min-h-8 items-center rounded-full bg-secondary px-3.5 text-sm font-bold text-secondary-foreground">
+          {badge}
+        </p>
+      </div>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed">{summary}</p>
 
       {/* Key figures. Value then caption in the HTML too, so it reads
@@ -161,6 +173,20 @@ function ServiceDetails({ service }: { service: Service }) {
 
       <div className="mt-12">
         <ProgressionGraphic service={service} />
+      </div>
+
+      {/* Full-width stack on phones (as in the design), one row from sm up.
+          mr-[5px] keeps the button's offset shadow inside the column. */}
+      <div className="mt-10 mr-[5px] flex flex-col gap-4 sm:mt-12 sm:mr-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
+        <HashLink href={cta.href} className={primaryButton}>
+          {cta.label}
+        </HashLink>
+        <HashLink
+          href="/#pricing"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg font-bold underline decoration-2 underline-offset-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+        >
+          See pricing
+        </HashLink>
       </div>
     </>
   );
