@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import HashLink from "@/components/HashLink";
+import { buttonVariants } from "@/components/ui/button";
 import StepTrack from "../StepTrack";
 import SubjectTiles from "./SubjectTiles";
 import ProgramTickets from "./ProgramTickets";
@@ -137,13 +138,6 @@ const ServicesSection = ({ id }: ServicesSectionProps) => {
   );
 };
 
-// Same yellow "pressable" button as the hero's main call to action.
-const primaryButton =
-  "inline-flex min-h-14 items-center justify-center rounded-[14px] border-2 border-transparent bg-accent px-8 text-lg font-bold text-accent-foreground " +
-  "shadow-[5px_5px_0_var(--secondary)] transition hover:shadow-[3px_3px_0_var(--secondary)] " +
-  "motion-safe:hover:translate-x-0.5 motion-safe:hover:translate-y-0.5 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
-
 function ServiceDetails({ service }: { service: Service }) {
   const { name, badge, summary, stats, cta } = service;
   return (
@@ -178,7 +172,7 @@ function ServiceDetails({ service }: { service: Service }) {
       {/* Full-width stack on phones (as in the design), one row from sm up.
           mr-[5px] keeps the button's offset shadow inside the column. */}
       <div className="mt-10 mr-[5px] flex flex-col gap-4 sm:mt-12 sm:mr-0 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-        <HashLink href={cta.href} className={primaryButton}>
+        <HashLink href={cta.href} className={buttonVariants()}>
           {cta.label}
         </HashLink>
         <HashLink

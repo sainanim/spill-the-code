@@ -1,9 +1,6 @@
 import HashLink from "@/components/HashLink";
+import { buttonVariants } from "@/components/ui/button";
 import { HeroLogo, HeroPillHeap, HeroPillStrip } from "@/components/home/HeroArt";
-
-const buttonBase =
-  "inline-flex min-h-14 items-center justify-center rounded-xl border-2 px-8 py-3 text-base font-bold transition sm:text-lg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 const HeroSection = () => {
   return (
@@ -45,22 +42,18 @@ const HeroSection = () => {
             {/* flex-wrap: in a narrow column the second button drops to a new
                 line instead of both buttons squeezing and wrapping their labels. */}
             <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:justify-center md:justify-start lg:mt-10">
-              {/* The transparent border is invisible normally, but Forced Colors
-                  mode (Windows High Contrast) strips the background and shadow
-                  and paints borders in a system colour, so the button keeps an
-                  outline there. */}
               {/* TODO(booking): point at /login?intent=trial once parent
                   accounts exist. Until then a trial is requested through the
                   contact form. */}
               <HashLink
                 href="/#contact"
-                className={`${buttonBase} border-transparent bg-accent text-accent-foreground shadow-[5px_5px_0_var(--secondary)] motion-safe:hover:translate-x-0.5 motion-safe:hover:translate-y-0.5 hover:shadow-[3px_3px_0_var(--secondary)]`}
+                className={buttonVariants()}
               >
                 Book a free trial
               </HashLink>
               <HashLink
                 href="/#services"
-                className={`${buttonBase} border-foreground text-foreground hover:bg-foreground hover:text-background`}
+                className={buttonVariants({ variant: "outline", shadow: "none" })}
               >
                 See the courses
               </HashLink>

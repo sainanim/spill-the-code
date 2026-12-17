@@ -212,6 +212,12 @@
   }
 }
 
+/* Brand radius for buttons (rounded-button). Cards use rounded-2xl (16px),
+   which Tailwind already has; 14px is the one step the scale lacks. */
+@theme {
+  --radius-button: 0.875rem;
+}
+
 /* ===== 3. TAILWIND CLASSES =====
    Each --color-X here creates bg-X, text-X, border-X, etc. */
 @theme inline {

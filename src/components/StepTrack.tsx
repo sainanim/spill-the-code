@@ -83,7 +83,7 @@ const StepTrack = ({ label, tabs }: StepTrackProps) => {
               onClick={() => select(i)}
               onKeyDown={onKeyDown}
               className={
-                "min-h-11 flex-none rounded-[14px] px-4 text-[0.9375rem] font-bold transition-colors sm:px-6 sm:text-base " +
+                "min-h-11 flex-none rounded-button px-4 text-[0.9375rem] font-bold transition-colors sm:px-6 sm:text-base " +
                 "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring " +
                 (selected
                   ? "bg-foreground text-background"
