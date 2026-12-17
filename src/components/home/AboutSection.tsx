@@ -55,9 +55,10 @@ const AboutSection = ({ id }: AboutSectionProps) => (
         <h3 className="mt-10 font-heading text-2xl font-extrabold tracking-tight sm:mt-24 sm:text-[2rem]">
           Meet the teachers
         </h3>
-        {/* auto-fill, not auto-fit: the cards keep a third of the row each,
-            so the row's look doesn't change when a third teacher is added. */}
-        <ul className="mt-4.5 grid gap-3.5 sm:mt-8 sm:grid-cols-[repeat(auto-fill,minmax(16.25rem,1fr))] sm:gap-8">
+        {/* Fixed columns: a third of the row each on wide screens, as in the
+            design, so the row's look doesn't change when a third teacher is
+            added. */}
+        <ul className="mt-4.5 grid gap-3.5 sm:mt-8 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
           {TEACHERS.map((teacher) => (
             <li key={teacher.name}>
               <TeacherCard teacher={teacher} />

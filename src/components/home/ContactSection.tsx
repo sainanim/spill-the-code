@@ -8,7 +8,7 @@ interface ContactSectionProps {
 // Links on the blue surface are white and underlined: white on brand blue is
 // 4.6:1, and the underline marks them as links without relying on colour.
 const link =
-  "underline decoration-2 underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+  "inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
 // Server Component shell: only the form needs the browser.
 const ContactSection = ({ id }: ContactSectionProps) => (
@@ -33,7 +33,7 @@ const ContactSection = ({ id }: ContactSectionProps) => (
             </div>
             <div>
               <dt className="font-bold">Email</dt>
-              <dd className="mt-0.5">
+              <dd>
                 <a href={`mailto:${CONTACT.email}`} className={link}>
                   {CONTACT.email}
                 </a>
@@ -41,7 +41,7 @@ const ContactSection = ({ id }: ContactSectionProps) => (
             </div>
             <div>
               <dt className="font-bold">WhatsApp</dt>
-              <dd className="mt-0.5">
+              <dd>
                 <a href={CONTACT.whatsapp.href} className={link}>
                   {CONTACT.whatsapp.display}
                 </a>
