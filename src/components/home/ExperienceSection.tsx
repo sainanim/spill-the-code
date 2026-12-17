@@ -128,7 +128,7 @@ const ExperienceSection = () => {
           </p>
         </motion.div>
 
-        // Team Categories Tabs
+        {/* Team Categories Tabs */}
         <div className="flex flex-wrap justify-center gap-4 mb-12">
           {/* Corrected line below: Cast Object.keys result to CategoryKey[] */}
           {(Object.keys(experienceCategories) as Array<CategoryKey>).map((category) => (
@@ -200,8 +200,8 @@ const ExperienceSection = () => {
         >
           <h3 className="text-2xl font-bold text-[var(--color-primary)] mb-4">Our Approach</h3>
           <p className="text-lg text-[var(--text-primary)] max-w-3xl mx-auto">
-            We know that the best learning doesn't happen from a textbook—it happens when students <em>do</em>. 
-            That's why our approach is rooted in project-based learning, experimentation, and personalization.
+            We know that the best learning doesn&apos;t happen from a textbook—it happens when students <em>do</em>. 
+            That&apos;s why our approach is rooted in project-based learning, experimentation, and personalization.
           </p>
         </motion.div>
 

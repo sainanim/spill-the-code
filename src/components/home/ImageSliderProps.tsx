@@ -62,12 +62,14 @@ export default function ImageSlider({
   useEffect(() => {
     if (isHovering) return; // Pause auto-slide when hovering
     
+    // Functional update: the interval reads the latest index without being
+    // recreated on every slide.
     const interval = setInterval(() => {
-      goToNext();
+      setCurrentIndex((index) => (index === images.length - 1 ? 0 : index + 1));
     }, autoSlideInterval);
     
     return () => clearInterval(interval);
-  }, [currentIndex, isHovering, autoSlideInterval]);
+  }, [isHovering, autoSlideInterval, images.length]);
 
   const goToPrevious = () => {
     const isFirstSlide = currentIndex === 0;
