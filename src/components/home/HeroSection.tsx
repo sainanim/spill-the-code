@@ -1,4 +1,3 @@
-import Link from "next/link";
 import HashLink from "@/components/HashLink";
 import { HeroLogo, HeroPillHeap, HeroPillStrip } from "@/components/home/HeroArt";
 
@@ -50,17 +49,20 @@ const HeroSection = () => {
                   mode (Windows High Contrast) strips the background and shadow
                   and paints borders in a system colour, so the button keeps an
                   outline there. */}
-              <Link
-                href="/courses"
-                className={`${buttonBase} border-transparent bg-accent text-accent-foreground shadow-[5px_5px_0_var(--secondary)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_var(--secondary)] motion-reduce:transform-none`}
-              >
-                See the courses
-              </Link>
+              {/* TODO(booking): point at /login?intent=trial once parent
+                  accounts exist. Until then a trial is requested through the
+                  contact form. */}
               <HashLink
                 href="/#contact"
+                className={`${buttonBase} border-transparent bg-accent text-accent-foreground shadow-[5px_5px_0_var(--secondary)] motion-safe:hover:translate-x-0.5 motion-safe:hover:translate-y-0.5 hover:shadow-[3px_3px_0_var(--secondary)]`}
+              >
+                Book a free trial
+              </HashLink>
+              <HashLink
+                href="/#services"
                 className={`${buttonBase} border-foreground text-foreground hover:bg-foreground hover:text-background`}
               >
-                Ask about a class
+                See the courses
               </HashLink>
             </div>
 
