@@ -1,0 +1,109 @@
+/* Programs as event tickets: a main part and a stub, split by a dashed tear
+ * line with a semicircle notch cut at each end of it.
+ *
+ * Wide: stub on the right, tear line vertical, notches top and bottom.
+ * Narrow: stub along the bottom, tear line horizontal, notches left and right.
+ * The switch is a container query on the list, so it follows the panel's
+ * width. Colours and tilt come from :nth-child, in program order. */
+
+.scope {
+  container-type: inline-size;
+}
+
+.list {
+  display: grid;
+  gap: 2rem;
+}
+
+/* The shadow lives on an unmasked wrapper: a mask clips everything outside
+   the shape, box-shadow included, but drop-shadow on a parent follows the
+   notched outline it receives. */
+.wrap {
+  filter: drop-shadow(5px 5px 0 var(--secondary));
+  rotate: var(--tilt);
+}
+
+.wrap:nth-child(3n + 1) {
+  --tilt: -1deg;
+  --bg: var(--highlight);
+  --fg: var(--highlight-foreground);
+}
+
+.wrap:nth-child(3n + 2) {
+  --tilt: 0.75deg;
+  --bg: var(--primary);
+  --fg: var(--primary-foreground);
+}
+
+.wrap:nth-child(3n + 3) {
+  --tilt: -0.5deg;
+  --bg: var(--accent);
+  --fg: var(--accent-foreground);
+}
+
+.ticket {
+  /* Narrow layout first: the stub is a fixed-height band along the bottom,
+     so the tear line's position (and the notches on it) is known. */
+  --stub: 4.5rem;
+  --notch: 0.85rem;
+  --tear: calc(100% - var(--stub));
+
+  display: grid;
+  grid-template-rows: 1fr var(--stub);
+  border-radius: 1rem;
+  background: var(--bg);
+  color: var(--fg);
+
+  /* Two layers, each covering one half of the ticket, each cutting one
+     notch at the tear line: transparent inside the circle, opaque outside.
+     The halves overlap by 1% so no hairline seam shows between them. */
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.main {
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.stub {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0.75rem;
+  padding-inline: 1.25rem;
+  border-block-start: 3px dashed color-mix(in srgb, currentColor 45%, transparent);
+}
+
+@container (width >= 36rem) {
+  .ticket {
+    --stub: 13rem;
+
+    grid-template-rows: none;
+    grid-template-columns: 1fr var(--stub);
+    mask:
+      radial-gradient(circle var(--notch) at var(--tear) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+
+  .main {
+    padding: 2rem 2.25rem;
+  }
+
+  .stub {
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    padding: 1.5rem 1.75rem;
+    border-block-start: 0;
+    border-inline-start: 3px dashed color-mix(in srgb, currentColor 45%, transparent);
+  }
+}
+
+/* Forced colours drops the background, which would leave each ticket as
+   loose text. An outline in a system colour keeps the shape. */
+@media (forced-colors: active) {
+  .ticket {
+    border: 2px solid CanvasText;
+  }
+}

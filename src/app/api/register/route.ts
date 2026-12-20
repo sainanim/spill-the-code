@@ -1,7 +1,10 @@
 import { randomInt } from "crypto";
 import { appendRows, ID_LOOKUP_RANGE, readRange } from "@/lib/googleSheets";
+import type { ErrorResponse, RegisterResponse } from "@/lib/attendance";
 
 const MAX_NAME_LENGTH = 100;
+
+const reply = (body: RegisterResponse | ErrorResponse, status = 200) => Response.json(body, { status });
 
 export async function POST(request: Request) {
   let firstName: string;
@@ -11,11 +14,11 @@ export async function POST(request: Request) {
     firstName = String(body.firstName ?? "").trim();
     lastName = String(body.lastName ?? "").trim();
   } catch {
-    return Response.json({ success: false, message: "Invalid request" }, { status: 400 });
+    return reply({ error: "Something went wrong. Please try again." }, 400);
   }
 
   if (!firstName || !lastName || firstName.length > MAX_NAME_LENGTH || lastName.length > MAX_NAME_LENGTH) {
-    return Response.json({ success: false, message: "Invalid name" });
+    return reply({ error: "Enter the student's first and last name." }, 400);
   }
 
   try {
@@ -23,34 +26,23 @@ export async function POST(request: Request) {
     const directory = await readRange(ID_LOOKUP_RANGE);
     const takenIds = new Set(directory.map(([id]) => id));
 
-    let studentId: number | null = null;
+    let studentId: string | null = null;
     for (let attempt = 0; attempt < 50; attempt++) {
-      const candidate = randomInt(1000, 10000);
-      if (!takenIds.has(String(candidate))) {
+      const candidate = String(randomInt(1000, 10000));
+      if (!takenIds.has(candidate)) {
         studentId = candidate;
         break;
       }
     }
 
     if (studentId === null) {
-      return Response.json(
-        { success: false, message: "Couldn't generate a free ID, please try again" },
-        { status: 503 }
-      );
+      return reply({ error: "We couldn't create an ID just now. Please try again." }, 503);
     }
 
     await appendRows(ID_LOOKUP_RANGE, [[studentId, `${lastName}, ${firstName}`]]);
-
-    return Response.json({
-      success: true,
-      studentId,
-      message: `Your Student ID is ${studentId}`,
-    });
+    return reply({ studentId });
   } catch (error) {
     console.error("Attendance registration failed:", error);
-    return Response.json(
-      { success: false, message: "Google Sheets request failed" },
-      { status: 502 }
-    );
+    return reply({ error: "We couldn't create an ID just now. Please try again, or tell a teacher." }, 502);
   }
 }

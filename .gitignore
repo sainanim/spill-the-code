@@ -44,6 +44,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# claude
+CLAUDE.local.md
 
 # Google service account keys
 credentials.json

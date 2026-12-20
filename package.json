@@ -6,10 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@netlify/blobs": "^10.7.13",
     "@radix-ui/react-slot": "^1.2.0",
     "@splinetool/react-spline": "^4.0.0",
     "class-variance-authority": "^0.7.1",
@@ -22,7 +21,6 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-icons": "^5.5.0",
-    "spline": "^0.0.0",
     "tailwind-merge": "^3.2.0"
   },
   "devDependencies": {
@@ -31,6 +29,8 @@
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.2.8",
     "typescript": "^5"
