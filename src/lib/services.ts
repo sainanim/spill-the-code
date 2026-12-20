@@ -23,8 +23,7 @@ export interface Track {
   tabs: TrackTab[];
 }
 
-// Course titles and bullets follow the home page design, a shortened version
-// of src/app/courses/page.tsx. The courses page still has the longer copy.
+// Course titles and bullets follow the home page design.
 export const COURSES_TRACK: Track = {
   id: "courses",
   eyebrow: "Courses",
