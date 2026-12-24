@@ -34,8 +34,14 @@ export const TEACHERS: readonly Teacher[] = [
   },
   {
     name: "Santiago Fernandez",
-    subject: "Coding",
+    subject: "Coding and Math",
     bio: "Computer Science, Wilfrid Laurier University.",
     photo: "/team/Santiago.jpeg",
   },
+  {
+    name: "Katrina Roach",
+    subject: "English, French, and Math",
+    bio: "8+ years of teaching experience",
+    photo: "/team/Katrina.jpeg",
+  }
 ];
